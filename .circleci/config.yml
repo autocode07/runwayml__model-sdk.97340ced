@@ -1,0 +1,90 @@
+version: 2.1
+workflows:
+  version: 2
+  build_and_deploy:
+    jobs:
+      - build-py36:
+          filters:
+            tags:
+              only: /.*/
+      - build-py27:
+          filters:
+            tags:
+              only: /.*/
+jobs:
+  build-py36:
+    docker:
+      - image: circleci/python:3.6
+    steps:
+      - checkout
+      - restore_cache:
+          key: v1-dependency-cache-{{ checksum "setup.py" }}-{{ checksum "Makefile" }}-{{ checksum "requirements.txt" }}-{{ checksum "requirements-dev.txt" }}-{{ checksum "requirements-docs.txt" }}
+      - run:
+          name: install python dependencies
+          command: |
+            python3 -m venv venv
+            . venv/bin/activate
+            make dev
+      - run:
+          name: install python dependencies for docs
+          command: |
+            . venv/bin/activate
+            make dev-docs
+      - save_cache:
+          key: v1-dependency-cache-{{ checksum "setup.py" }}-{{ checksum "Makefile" }}-{{ checksum "requirements.txt" }}-{{ checksum "requirements-dev.txt" }}-{{ checksum "requirements-docs.txt" }}
+          paths:
+            - "venv"
+      - run:
+          name: run tests
+          command: |
+            . venv/bin/activate
+            make test
+      - run:
+          name: generate code coverage data
+          command: |
+            . venv/bin/activate
+            make coverage-codecov
+      - run:
+          name: upload code coverage data
+          # This approach relies on transport security only and feels pretty
+          # insecure. That said, it is the recommended approach per codecov's
+          # docs. This approach uses the $CODECOV_TOKEN env variable.
+          # https://docs.codecov.io/docs/about-the-codecov-bash-uploader
+          command: |
+            . venv/bin/activate
+            bash <(curl -s https://codecov.io/bash)
+      - run:
+          name: build docs
+          command: |
+            . venv/bin/activate
+            make docs
+  build-py27:
+    docker:
+      - image: continuumio/miniconda:latest
+    steps:
+      - checkout
+      - run:
+          name: install python dependencies
+          command: |
+            conda create -y -n dev python=2.7 pip --force
+            source activate dev
+      - run:
+          name: install make
+          command: |
+            apt-get update
+            apt-get install -y build-essential
+      - restore_cache:
+          key: v1-dependency-cache-{{ checksum "setup.py" }}-{{ checksum "Makefile" }}-{{ checksum "requirements.txt" }}-{{ checksum "requirements-dev.txt" }}
+      - run:
+          name: install python dependencies
+          command: |
+            make dev
+      - save_cache:
+          key: v1-dependency-cache-{{ checksum "setup.py" }}-{{ checksum "Makefile" }}-{{ checksum "requirements.txt" }}-{{ checksum "requirements-dev.txt"}}
+          paths:
+            - "/opt/conda/envs/dev/"
+      - run:
+          name: run tests
+          command: |
+            source activate dev
+            make test
