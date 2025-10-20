@@ -80,7 +80,7 @@ class array(object):
             self.item_type = item_type()
         else:
             self.item_type = item_type
-        self.name = name or '%s_array' % self.item_type.name
+        self.name = name or self.item_type.name % '%s_array'
         self.min_length = min_length
         self.max_length = max_length
 
