@@ -107,15 +107,6 @@ class RunwayModel(object):
                         raise MissingInputError(name)
                     value = input_dict[name] or getattr(inp, 'default', None)
                     deserialized_inputs[name] = inp.deserialize(value)
-                try:
-                    results = command_fn(self.model, deserialized_inputs)
-                    if type(results) != dict:
-                        name = outputs[0].name
-                        value = results
-                        results = {}
-                        results[name] = value
-                except Exception as err:
-                    raise reraise(InferenceError, InferenceError(repr(err)), sys.exc_info()[2])
 
                 serialized_outputs = {}
                 for out in outputs:
@@ -130,10 +121,6 @@ class RunwayModel(object):
         @self.app.route('/<command_name>', methods=['GET'])
         def usage_route(command_name):
             try:
-                try:
-                    command = self.commands[command_name]
-                except KeyError:
-                    raise UnknownCommandError(command_name)
                 return jsonify(serialize_command(command))
             except RunwayError as err:
                 err.print_exception()
