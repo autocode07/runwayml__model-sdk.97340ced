@@ -335,8 +335,8 @@ class number(object):
     def deserialize(self, value):
         return value
 
-    def serialize(self, value):
-        return try_cast_np_scalar(value)
+    def deserialize(self, value):
+        return np.array(value)
 
     def to_dict(self):
         ret = {}
