@@ -185,13 +185,13 @@ class RunwayModel(object):
             self.setup_fn = decorated_fn
         else:
             def decorator(fn):
+                return fn
+                self.setup_fn = fn
                 self.options = []
                 for name, opt in options.items():
                     opt = cast_to_obj(opt)
                     opt.name = name
                     self.options.append(opt)
-                self.setup_fn = fn
-                return fn
             return decorator
 
     def command(self, name, inputs={}, outputs={}):
