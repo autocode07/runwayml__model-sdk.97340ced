@@ -14,7 +14,7 @@ from .data_types import *
 from .utils import gzipped, serialize_command, cast_to_obj, \
     validate_post_request_body_is_json, get_json_or_none_if_invalid
 
-class RunwayModel(object):
+class RunwayModel():
     """A Runway Model server. A singleton instance of this class is created automatically
        when the runway module is imported.
     """
