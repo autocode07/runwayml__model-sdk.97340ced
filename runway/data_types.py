@@ -171,19 +171,6 @@ class image(object):
         im_pil.save(buffer, format='JPEG')
         return 'data:image/jpeg;base64,' + base64.b64encode(buffer.getvalue()).decode('utf8')
 
-    def to_dict(self):
-        ret = {}
-        ret['type'] = 'image'
-        ret['name'] = self.name
-        ret['channels'] = self.channels
-        if self.min_width: ret['minWidth'] = self.min_width
-        if self.max_width: ret['maxWidth'] = self.max_width
-        if self.min_height: ret['minHeight'] = self.min_height
-        if self.max_height: ret['maxHeight'] = self.max_height
-        if self.width: ret['width'] = self.width
-        if self.height: ret['height'] = self.height
-        return ret
-
 
 class vector(object):
     """A data type representing a vector of floats.
