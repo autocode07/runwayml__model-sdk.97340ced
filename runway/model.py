@@ -280,29 +280,35 @@ class RunwayModel(object):
         return decorator
 
     def setup_model(self, opts):
-        self.running_status = 'STARTING'
-        if self.setup_fn and self.options:
-            deserialized_opts = {}
-            for opt in self.options:
-                name = opt.name
-                opt = cast_to_obj(opt)
-                opt.name = name
-                if name in opts:
-                    deserialized_opts[name] = opt.deserialize(opts[name])
-                elif getattr(opt, 'default', None) is not None:
-                    deserialized_opts[name] = opt.default
-                else:
-                    raise MissingOptionError(name)
-            try:
-                self.model = self.setup_fn(deserialized_opts)
-            except Exception as err:
-                raise reraise(SetupError, SetupError(repr(err)), sys.exc_info()[2])
-        elif self.setup_fn:
-            try:
-                self.model = self.setup_fn()
-            except Exception as err:
-                raise reraise(SetupError, SetupError(repr(err)), sys.exc_info()[2])
-        self.running_status = 'RUNNING'
+        """TODO: Implement this function"""
+        if self.setup_fn is None:
+            self.running_status = 'READY'
+            return
+    
+        # Validate and deserialize options if they exist
+        if opts is None:
+            opts = {}
+    
+        deserialized_opts = {}
+        for option in self.options:
+            name = option.name
+            if name in opts:
+                try:
+                    deserialized_opts[name] = option.deserialize(opts[name])
+                except Exception as err:
+                    raise MissingOptionError('Invalid value for option "{}": {}'.format(name, str(err)))
+            elif hasattr(option, 'default') and option.default is not None:
+                deserialized_opts[name] = option.default
+            else:
+                raise MissingOptionError('Missing required option: {}'.format(name))
+    
+        # Call the setup function
+        try:
+            self.model = self.setup_fn(deserialized_opts)
+            self.running_status = 'READY'
+        except Exception as err:
+            self.running_status = 'SETUP_FAILED'
+            raise SetupError('Setup failed: {}'.format(str(err)))
 
     def run(self, host='0.0.0.0', port=8000, model_options={}, debug=False, meta=False, no_serve=False):
         """Run the model and start listening for HTTP requests on the network.
