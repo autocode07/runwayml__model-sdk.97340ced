@@ -254,10 +254,6 @@ class RunwayModel(object):
             raise Exception('You need to provide at least one input and output for the command')
 
         inputs_as_list = []
-        for input_name, inp in inputs.items():
-            inp_obj = cast_to_obj(inp)
-            inp_obj.name = input_name
-            inputs_as_list.append(inp_obj)
 
         outputs_as_list = []
         for output_name, out in outputs.items():
