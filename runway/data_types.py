@@ -84,8 +84,11 @@ class array(object):
         self.min_length = min_length
         self.max_length = max_length
 
-    def deserialize(self, items):
-        return [self.item_type.deserialize(item) for item in items]
+    def deserialize(self, value):
+        value = try_cast_np_scalar(value)
+        if value < self.min or value > self.max:
+            raise InvalidArgumentError(self.name)
+        return value
 
     def serialize(self, items):
         return [self.item_type.serialize(item) for item in items]
